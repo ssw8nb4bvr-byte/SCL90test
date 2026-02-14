@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SCL-90 心理健康自评量表</title>
+  <style>
+    body{
+      margin:0;
+      font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+      background:#f6f7fb;
+      color:#222;
+    }
+    header{
+      background: linear-gradient(120deg,#6a5af9,#a855f7);
+      color:#fff;
+      padding:28px 18px;
+      text-align:center;
+    }
+    header h1{
+      margin:0;
+      font-size:22px;
+      font-weight:700;
+    }
+    header p{
+      margin:8px 0 0;
+      font-size:14px;
+      opacity:.95;
+    }
+
+    .container{
+      max-width:1000px;
+      margin:18px auto;
+      padding:0 16px 60px;
+    }
+
+    .card{
+      background:#fff;
+      border-radius:16px;
+      padding:18px;
+      box-shadow:0 10px 25px rgba(0,0,0,.06);
+      margin-top:14px;
+    }
+
+    .hint{
+      font-size:13px;
+      color:#555;
+      line-height:1.6;
+    }
+
+    .row{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    input[type="text"]{
+      padding:10px 12px;
+      border:1px solid #ddd;
+      border-radius:10px;
+      width:220px;
+      outline:none;
+      font-size:14px;
+    }
+
+    button{
+      border:none;
+      padding:10px 14px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+      transition:.2s;
+    }
+
+    .btn-primary{
+      background:#6a5af9;
+      color:#fff;
+    }
+    .btn-primary:hover{opacity:.9;}
+
+    .btn-secondary{
+      background:#f1f1f7;
+      color:#333;
+    }
+
+    .btn-danger{
+      background:#ef4444;
+      color:#fff;
+    }
+
+    .question{
+      padding:14px 12px;
+      border:1px solid #eee;
+      border-radius:14px;
+      margin-top:12px;
+      background:#fafafa;
+    }
+
+    .q-title{
+      font-weight:700;
+      font-size:14px;
+      margin-bottom:10px;
+    }
+
+    .options{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    label{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      font-size:13px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid #ddd;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    input[type="radio"]{
+      cursor:pointer;
+    }
+
+    .progress{
+      height:12px;
+      background:#eee;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:12px;
+    }
+
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg,#6a5af9,#a855f7);
+      transition:.2s;
+    }
+
+    .result-grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .metric{
+      border:1px solid #eee;
+      border-radius:14px;
+      padding:12px;
+      background:#fafafa;
+    }
+
+    .metric h3{
+      margin:0;
+      font-size:14px;
+    }
+    .metric p{
+      margin:8px 0 0;
+      font-size:14px;
+      font-weight:700;
+      color:#6a5af9;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:10px;
+      overflow:hidden;
+      border-radius:14px;
+    }
+    th,td{
+      padding:10px;
+      border-bottom:1px solid #eee;
+      text-align:left;
+      font-size:13px;
+    }
+    th{
+      background:#f4f4ff;
+    }
+
+    .tag{
+      display:inline-block;
+      padding:3px 8px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    .tag-ok{background:#dcfce7;color:#166534;}
+    .tag-mid{background:#fef9c3;color:#854d0e;}
+    .tag-high{background:#fee2e2;color:#991b1b;}
+
+    footer{
+      text-align:center;
+      color:#777;
+      font-size:12px;
+      margin-top:20px;
+    }
+
+    .warn{
+      color:#b91c1c;
+      font-weight:700;
+      margin-top:10px;
+      line-height:1.6;
+    }
+
+    .small{
+      font-size:12px;
+      color:#666;
+      line-height:1.6;
+    }
+
+    textarea{
+      width:100%;
+      height:200px;
+      border-radius:12px;
+      border:1px solid #ddd;
+      padding:12px;
+      font-size:13px;
+      line-height:1.6;
+      resize:vertical;
+    }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>SCL-90 心理健康自评量表</h1>
+  <p>用于心理状态筛查，不等同于临床诊断</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div class="row">
+      <input id="nameInput" type="text" placeholder="姓名/昵称（可不填）"/>
+      <input id="ageInput" type="text" placeholder="年龄（可不填）"/>
+      <button class="btn-secondary" onclick="loadHistory()">查看历史记录</button>
+      <button class="btn-danger" onclick="clearHistory()">清空历史</button>
+    </div>
+
+    <p class="hint">
+      请根据你<strong>最近一周</strong>的真实感受作答。每题 1-5 分：<br/>
+      1=没有 2=轻度 3=中度 4=偏重 5=严重
+    </p>
+
+    <div class="progress">
+      <div class="bar" id="progressBar"></div>
+    </div>
+    <p class="small" id="progressText">已完成：0 / 90</p>
+  </div>
+
+  <div class="card" id="questionArea"></div>
+
+  <div class="card">
+    <div class="row">
+      <button class="btn-primary" onclick="calculate()">提交并生成报告</button>
+      <button class="btn-secondary" onclick="scrollToTop()">回到顶部</button>
+    </div>
+
+    <p class="warn">
+      ⚠️ 温馨提醒：如果你出现强烈的自伤/自杀念头、无法控制的痛苦或严重失眠，请立即寻求专业帮助或联系当地急救资源。
+    </p>
+  </div>
+
+  <div class="card" id="resultArea" style="display:none;"></div>
+
+  <footer>
+    © SCL-90 自评工具（学习与筛查用途） | 本网页不上传数据，默认仅保存在你的浏览器本地
+  </footer>
+</div>
+
+<script>
+/**
+ * SCL-90 九因子索引（常见版本）
+ * 注意：不同版本在题号归属上可能有细微差异，本版本采用广泛使用的中国常见分组。
+ */
+const factors = {
+  "躯体化（SOM）": [1,4,12,27,40,42,48,49,52,53,56,58],
+  "强迫症状（O-C）": [3,9,10,28,38,45,46,51,55,65],
+  "人际敏感（I-S）": [6,21,34,36,37,41,61,69,73],
+  "抑郁（DEP）": [5,14,15,20,22,26,29,30,31,32,54,71,79],
+  "焦虑（ANX）": [2,17,23,33,39,57,72,78,80,86],
+  "敌对（HOS）": [11,24,63,67,74,81],
+  "恐怖（PHOB）": [13,25,47,50,70,75,82],
+  "偏执（PAR）": [8,18,43,68,76,83],
+  "精神病性（PSY）": [7,16,35,62,77,84,85,87,88,90],
+  // 附加项目（睡眠/饮食等）不计入九因子，有些版本归入“其他”
+  "其他（附加项）": [19,44,59,60,64,66,89]
+};
+
+// 90题题干（简化表达，适合网页呈现；如需完全官方文本可再升级）
+const questions = [
+  "头痛","神经过敏或心神不安","头脑中有不必要的想法或字句反复出现","头晕或昏倒感",
+  "对异性的兴趣减退","对旁人责备你或议论你感到不安","感到别人能控制你的思想","责怪别人造成麻烦",
+  "忘记性大","担心自己的衣着整齐或仪态","容易烦恼或激动","胸口痛","害怕空旷场所或街道",
+  "感到精力不足","想结束自己的生命","听到旁人听不到的声音","发抖","感到大多数人不可信",
+  "食欲不振","容易哭泣","感到害羞或不自在","感到受骗、受愚弄","无缘无故感到害怕",
+  "控制不住发脾气","怕单独出门","责备自己","腰痛","感到难以完成任务","感到孤独",
+  "感到苦闷","过分担忧","对事物缺乏兴趣","感到害怕","感到自己的感情容易受伤",
+  "旁人不理解你","感到别人对你不友好或不喜欢你","做事必须做得很慢以保证正确","心跳很快",
+  "恶心或胃部不适","感到比别人差","感到有人在监视你或谈论你","入睡困难",
+  "做事必须反复检查","难以做出决定","怕乘电车、公共汽车或地铁","呼吸困难",
+  "一阵阵发冷或发热","不得不回避某些场所、活动或人","脑子一片空白","身体发麻或刺痛感",
+  "喉咙有梗塞感","感到未来没有希望","注意力难以集中","感到身体虚弱",
+  "感到紧张或容易激动","感到手脚沉重","想到死亡的事","吃得太多",
+  "感到不舒服或心里不踏实","有想打人或伤害别人的冲动","醒得太早","必须反复洗手或反复检查",
+  "睡眠不稳","有想摔坏东西的冲动","感到别人不尊重你","感到别人想占你便宜",
+  "对自己的能力缺乏信心","感到生活没有意义","感到被人注视时不自在","感到事情很难完成",
+  "感到害怕会在公共场合昏倒","感到别人想伤害你","避免与人接触","感到不能控制自己的思想",
+  "感到别人不喜欢你","感到必须做某些事否则会出事","感到紧张","感到身体某部分疼痛",
+  "感到害怕","感到容易发怒","感到心里空虚","感到不能信任别人",
+  "感到自己没有价值","感到别人不理解你","感到生活很沉重","感到恐惧",
+  "感到做事费力","感到别人想控制你","有自责感","感到自己有严重的病",
+  "感到别人对你有敌意","感到脑子混乱","感到想逃避现实","感到自己与别人不同",
+  "感到情绪不稳定","感到没有安全感"
+];
+
+// 为了保证是90题
+if (questions.length !== 90) {
+  console.warn("题目数量不是90，目前是：", questions.length);
+}
+
+const answers = new Array(90).fill(null);
+
+function renderQuestions(){
+  const area = document.getElementById("questionArea");
+  area.innerHTML = "<h2 style='margin:0;font-size:18px;'>测评题目</h2><p class='small'>请为每题选择 1-5 分</p>";
+
+  questions.forEach((q, i) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    div.innerHTML = `
+      <div class="q-title">第 ${i+1} 题：${q}</div>
+      <div class="options">
+        ${[1,2,3,4,5].map(v => `
+          <label>
+            <input type="radio" name="q${i}" value="${v}" onchange="setAnswer(${i},${v})">
+            ${v}
+          </label>
+        `).join("")}
+      </div>
+    `;
+
+    area.appendChild(div);
+  });
+}
+
+function setAnswer(index, value){
+  answers[index] = value;
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = answers.filter(x => x !== null).length;
+  const percent = Math.round(done / 90 * 100);
+  document.getElementById("progressBar").style.width = percent + "%";
+  document.getElementById("progressText").innerText = `已完成：${done} / 90`;
+}
+
+function calculate(){
+  if (answers.includes(null)){
+    alert("你还有题目未完成，请完成所有90题再提交。");
+    return;
+  }
+
+  const name = document.getElementById("nameInput").value.trim() || "匿名";
+  const age = document.getElementById("ageInput").value.trim() || "未填写";
+
+  const totalScore = answers.reduce((a,b)=>a+b,0);
+  const meanScore = (totalScore / 90).toFixed(2);
+
+  const positiveCount = answers.filter(x => x >= 2).length;
+  const positiveSum = answers.filter(x => x >= 2).reduce((a,b)=>a+b,0);
+  const positiveMean = positiveCount === 0 ? 0 : (positiveSum / positiveCount).toFixed(2);
+
+  const factorResults = [];
+  for (const [factorName, qIndexList] of Object.entries(factors)){
+    const scores = qIndexList.map(num => answers[num-1]);
+    const sum = scores.reduce((a,b)=>a+b,0);
+    const avg = sum / scores.length;
+    factorResults.push({
+      factor: factorName,
+      sum: sum,
+      avg: avg
+    });
+  }
+
+  factorResults.sort((a,b)=>b.avg-a.avg);
+
+  const overallTag = getOverallTag(totalScore, meanScore, positiveCount);
+
+  const resultHTML = `
+    <h2 style="margin:0;font-size:18px;">测评报告</h2>
+    <p class="small">测评者：<b>${name}</b> ｜ 年龄：<b>${age}</b> ｜ 时间：<b>${new Date().toLocaleString()}</b></p>
+
+    <div class="result-grid">
+      <div class="metric">
+        <h3>总分</h3>
+        <p>${totalScore}</p>
+      </div>
+      <div class="metric">
+        <h3>总均分</h3>
+        <p>${meanScore}</p>
+      </div>
+      <div class="metric">
+        <h3>阳性项目数（≥2分）</h3>
+        <p>${positiveCount}</p>
+      </div>
+      <div class="metric">
+        <h3>阳性均分</h3>
+        <p>${positiveMean}</p>
+      </div>
+    </div>
+
+    <p style="margin-top:10px;">
+      综合提示：${overallTag}
+    </p>
+
+    <h3 style="margin-top:14px;">九因子得分（按均分从高到低）</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>因子</th>
+          <th>均分</th>
+          <th>总分</th>
+          <th>风险提示</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${factorResults.map(fr=>{
+          const tag = getFactorTag(fr.avg);
+          return `
+            <tr>
+              <td>${fr.factor}</td>
+              <td><b>${fr.avg.toFixed(2)}</b></td>
+              <td>${fr.sum}</td>
+              <td>${tag}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:14px;">解释说明（简化版）</h3>
+    <p class="small">
+      SCL-90 常用于心理问题筛查：一般认为 <b>总均分 ≥ 2</b> 或 <b>阳性项目数较多</b> 提示可能存在心理困扰，需要进一步评估。<br/>
+      因子均分越高，说明该维度的困扰越明显（并不等同于诊断）。
+    </p>
+
+    <h3 style="margin-top:14px;">导出报告（复制即可）</h3>
+    <textarea id="reportText">${generateReportText(name, age, totalScore, meanScore, positiveCount, positiveMean, factorResults)}</textarea>
+
+    <div class="row" style="margin-top:12px;">
+      <button class="btn-primary" onclick="copyReport()">复制报告</button>
+      <button class="btn-secondary" onclick="saveResult()">保存到本地历史</button>
+    </div>
+  `;
+
+  document.getElementById("resultArea").style.display = "block";
+  document.getElementById("resultArea").innerHTML = resultHTML;
+  document.getElementById("resultArea").scrollIntoView({behavior:"smooth"});
+}
+
+function getFactorTag(avg){
+  if (avg < 1.5) return `<span class="tag tag-ok">低</span>`;
+  if (avg < 2.5) return `<span class="tag tag-mid">中</span>`;
+  return `<span class="tag tag-high">高</span>`;
+}
+
+function getOverallTag(totalScore, meanScore, positiveCount){
+  const mean = parseFloat(meanScore);
+
+  if (mean < 1.5 && positiveCount < 20){
+    return `<span class="tag tag-ok">整体心理状态较稳定</span>`;
+  }
+  if (mean >= 1.5 && mean < 2 && positiveCount < 30){
+    return `<span class="tag tag-mid">存在一定心理压力，建议关注休息与情绪管理</span>`;
+  }
+  if (mean >= 2 || positiveCount >= 30 || totalScore >= 160){
+    return `<span class="tag tag-high">心理困扰较明显，建议进一步寻求专业评估或咨询</span>`;
+  }
+  return `<span class="tag tag-mid">建议结合生活事件与持续时间综合判断</span>`;
+}
+
+function generateReportText(name, age, totalScore, meanScore, positiveCount, positiveMean, factorResults){
+  let txt = "";
+  txt += "【SCL-90 心理测评报告】\n";
+  txt += `测评者：${name}\n`;
+  txt += `年龄：${age}\n`;
+  txt += `时间：${new Date().toLocaleString()}\n\n`;
+  txt += `总分：${totalScore}\n`;
+  txt += `总均分：${meanScore}\n`;
+  txt += `阳性项目数（≥2分）：${positiveCount}\n`;
+  txt += `阳性均分：${positiveMean}\n\n`;
+  txt += "【九因子均分】\n";
+
+  factorResults.forEach(fr=>{
+    txt += `${fr.factor}：${fr.avg.toFixed(2)}（总分${fr.sum}）\n`;
+  });
+
+  txt += "\n【说明】\n";
+  txt += "该量表用于筛查心理困扰，不等同于诊断。如长期情绪低落、焦虑失眠或出现自伤想法，请及时寻求专业帮助。\n";
+  return txt;
+}
+
+function copyReport(){
+  const textarea = document.getElementById("reportText");
+  textarea.select();
+  document.execCommand("copy");
+  alert("已复制报告到剪贴板。");
+}
+
+function saveResult(){
+  const textarea = document.getElementById("reportText");
+  const record = {
+    time: new Date().toLocaleString(),
+    text: textarea.value
+  };
+
+  const history = JSON.parse(localStorage.getItem("scl90_history") || "[]");
+  history.unshift(record);
+  localStorage.setItem("scl90_history", JSON.stringify(history));
+
+  alert("已保存到本地历史记录。");
+}
+
+function loadHistory(){
+  const history = JSON.parse(localStorage.getItem("scl90_history") || "[]");
+  if (history.length === 0){
+    alert("暂无历史记录。");
+    return;
+  }
+
+  let msg = "【本地历史记录】\n\n";
+  history.slice(0,5).forEach((h,i)=>{
+    msg += `#${i+1} 时间：${h.time}\n`;
+    msg += h.text.slice(0,200) + "...\n\n";
+  });
+
+  alert(msg);
+}
+
+function clearHistory(){
+  if(confirm("确定要清空本地历史记录吗？")){
+    localStorage.removeItem("scl90_history");
+    alert("已清空。");
+  }
+}
+
+function scrollToTop(){
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+renderQuestions();
+updateProgress();
+</script>
+
+</body>
+</html>
